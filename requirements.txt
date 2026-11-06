@@ -1,0 +1,7 @@
+# Versions from the digital-image-pro Conda environment (Python 3.12.15).
+numpy==2.5.4
+Pillow==12.3.0
+matplotlib==3.11.2
+opencv-python==5.0.0.93
+tifffile==2026.9.20
+scipy==1.18.1
