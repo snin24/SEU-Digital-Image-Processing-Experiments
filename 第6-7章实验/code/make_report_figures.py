@@ -65,16 +65,17 @@ save_row([result_red, result_green, result],
          'strawberry_result.png', same_height=400)
 
 # ---------------- 题目2：近似金字塔与残差金字塔 ----------------
-approx = [read_gray(f'code/ex2/out/approx_j-{i}.png') for i in range(4)]
-residual = [read_gray(f'code/ex2/out/residual_j-{i}.png') for i in range(3)]
+example_j = 1
+approx = [read_gray(f'code/ex2/out/approx_{example_j - i}.png') for i in range(3)]
+residual = [read_gray(f'code/ex2/out/residual_{example_j - i}.png') for i in range(3)]
 
 save_row(approx,
-         ['(a) 第 $j$ 级 512×256', '(b) 第 $j-1$ 级 256×128',
-          '(c) 第 $j-2$ 级 128×64', '(d) 第 $j-3$ 级 64×32'],
+         ['(a) 第 $j$ 级 256×128', '(b) 第 $j-1$ 级 128×64',
+          '(c) 第 $j-2$ 级 64×32'],
          'pyramid_approx.png', same_height=256, cmap='gray')
 
 save_row(residual,
-         ['(a) 第 $j$ 级残差 512×256', '(b) 第 $j-1$ 级残差 256×128', '(c) 第 $j-2$ 级残差 128×64'],
+         ['(a) 第 $j$ 级残差 256×128', '(b) 第 $j-1$ 级残差 128×64', '(c) 第 $j-2$ 级残差 64×32'],
          'pyramid_residual.png', same_height=256, cmap='gray', normalize=True)
 
 # ---------------- 题目3：小波边缘检测 ----------------
