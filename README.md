@@ -7,17 +7,21 @@
 - [第 2 章：图像几何处理](第2章实验/README.md)——图像插值缩放、仿射变换与手动配准。
 - [第 3–4 章：图像增强与空间滤波](第3-4章实验/README.md)——直方图均衡化、高斯与中值滤波、图像锐化。
 - [第 4–5 章：频域陷波与自适应中值滤波](第4-5章实验/README.md)——周期干扰抑制、普通中值与自适应中值滤波对比。
+- [第 6–7 章：彩色分割、图像金字塔与小波边缘检测](第6-7章实验/README.md)——HSV 阈值分割草莓、近似/残差金字塔、`sym4` 小波提取水平与垂直边缘。
+- [第 7–9 章：小波去噪、数字水印与形态学处理](第7-9章实验/README.md)——小波阈值去噪与空间滤波对比、可见/LSB 水印、开闭运算修复字符图像。
 
 各章节 README 包含目录结构、运行命令、实验参数和输出说明。
 
+> 注意：各章脚本的运行目录不同。第 4–5 章在**仓库根目录**下运行，其余章节需先 `cd` 进入对应的**章节目录**再运行，具体见各章节 README。
+
 ## 环境准备
 
-实际使用的 Conda 环境为 `digital-image-pro`，Python 版本为 3.12.15。依赖版本记录在 [requirements.txt](requirements.txt) 中。
+实际使用的 Conda 环境为 `digital-image-pro`，Python 版本为 3.12.15。依赖版本记录在 [requirements.txt](requirements.txt) 中，其中 PyWavelets（`pywt`）用于第 6–9 章的小波实验。
 
-```powershell
+```bash
 conda create -n digital-image-pro python=3.12
 conda activate digital-image-pro
 python -m pip install -r requirements.txt
 ```
 
-已有该环境时跳过创建命令。安装完成后，按对应章节 README 进入章节目录运行实验。
+已有该环境时跳过创建命令，直接执行安装命令即可补齐新增依赖。安装完成后，按对应章节 README 运行实验。

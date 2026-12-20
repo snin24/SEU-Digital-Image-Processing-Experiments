@@ -1,5 +1,7 @@
+import os
+
 import cv2
-import pywt 
+import pywt
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -9,39 +11,52 @@ def plot_hist(arr, bins=100):
     plt.show()
 
 
-img = cv2.imread("images/Fig0726(a).tif",cv2.IMREAD_UNCHANGED)
+def to_uint8(x):
+    return np.clip(x, 0, 255).astype(np.uint8)
+
+
+def removed_info(img, rec):
+    # 被去除的信息 = 原图 - 重建图, 有正有负, 线性映射到 [0,255] 显示, 中灰为 0
+    d = img.astype(np.float64) - rec
+    m = np.abs(d).max()
+    return to_uint8(d / (2 * m) * 255 + 127.5)
+
+
+os.makedirs('code/ex1/out', exist_ok=True)
+img = cv2.imread("images/Fig0726(a).tif", cv2.IMREAD_UNCHANGED)
+H, W = img.shape
 
 ### 小波变换降噪
 
-coeffs = pywt.wavedec2(img,'db4',level=3)
-
-cA = coeffs[0]
-# plot_hist(coeffs[0])
-# plot_hist(coeffs[1][0])
-# plot_hist(coeffs[1][1])
-# plot_hist(coeffs[1][2])
-
+wavelet = 'db4'
+level = 3
 threshold = 30
-# for i in range(1,4):
-#     cH,cV,cD = coeffs[i]
-#     cH[np.abs(cH)<threshold]=0
-#     cV[np.abs(cV)<threshold]=0
-#     cD[np.abs(cD)<threshold]=0
 
-#     cA = pywt.idwt2((cA,(cH,cV,cD)),'db4')
-
-# img_dwt = cA
-
-coeffs_thresh = [coeffs[0]] + [
-    tuple(pywt.threshold(sub, threshold, mode='hard') for sub in detail)
-    for detail in coeffs[1:]
-]
-img_dwt = pywt.waverec2(coeffs_thresh, 'db4')[:img.shape[0], :img.shape[1]]
-    
+coeffs = pywt.wavedec2(img, wavelet, level=level)   # [cA3, (cH3,cV3,cD3), (cH2,...), (cH1,...)]
+# plot_hist(coeffs[1][0])                            # 观察细节系数分布, 用来选阈值
 
 
-img_dwt = np.clip(img_dwt,0,255).astype(np.uint8)
-cv2.imwrite(f'code/ex1/out/dwt2-proc-img-db4-{threshold}.png',img_dwt)
+def reconstruct(details):
+    # 近似系数保持不变, 用修改后的细节系数做逆变换
+    rec = pywt.waverec2([coeffs[0]] + details, wavelet)
+    return rec[:H, :W]
+
+
+# 1. 硬阈值: |x| < T 置 0, 其余不变
+hard = [tuple(pywt.threshold(d, threshold, mode='hard') for d in detail) for detail in coeffs[1:]]
+# 2. 软阈值: y = sign(x) * max(0, |x| - T)
+soft = [tuple(pywt.threshold(d, threshold, mode='soft') for d in detail) for detail in coeffs[1:]]
+# 3. 去掉第 1 级(最高频)细节, 其余级保留
+no_level1 = [tuple(d for d in detail) for detail in coeffs[1:-1]] + \
+            [tuple(np.zeros_like(d) for d in coeffs[-1])]
+# 4. 去掉全部细节, 只用近似系数重建
+no_detail = [tuple(np.zeros_like(d) for d in detail) for detail in coeffs[1:]]
+
+for name, details in [(f'hard-{threshold}', hard), (f'soft-{threshold}', soft),
+                      ('no-level1', no_level1), ('no-detail', no_detail)]:
+    rec = reconstruct(details)
+    cv2.imwrite(f'code/ex1/out/dwt-{wavelet}-{name}.png', to_uint8(rec))
+    cv2.imwrite(f'code/ex1/out/dwt-{wavelet}-{name}-removed.png', removed_info(img, rec))
 
 
 ### 空间滤波
